@@ -31,13 +31,23 @@ public class LevelDefinition {
     public bool IsValid;
 
     public void Validate() {
+        // Rule 1: Enforce Columns >= Rows
+        // If rows are greater than columns, swap them for a landscape-oriented grid.
+        if(Rows > Columns) {
+            int tempRows = Rows;
+            Rows = Columns;
+            Columns = tempRows;
+        }
+
+        // Rule 2: Enforce Even Total Elements
+        // This check runs *after* the swap, on the final dimensions.
         // Invalid state: ODD * ODD = ODD
         if(Rows % 2 != 0 && Columns % 2 != 0) {
             // Both are odd. We must fix it by nudging the columns value.
             if(Columns < MAX_SIZE) {
                 Columns++;
             } else {
-                // We're at the max (e.g., 9x9), so we must subtract 1
+                // We're at the max (e.g., 9x9 or 10x9), so we must subtract 1
                 Columns--;
             }
         }

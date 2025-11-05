@@ -11,9 +11,17 @@ public class LevelSelectManager : MonoBehaviour {
     [Tooltip("The parent transform (Content area of the ScrollView)")]
     [SerializeField] private Transform _buttonContainer;
 
+    [Header("TESTING")]
+    [Tooltip("If true, all levels after the first one will appear locked, regardless of save data.")]
+    [SerializeField] private bool _test_lockAllLevels = false;
+
+    [Tooltip("If true, all levels appear unlocked, regardless of save data.")]
+    [SerializeField] private bool _test_unlockAllLevels = false;
+    
+
     private List<LevelButton> _activeButtons = new List<LevelButton>();
 
-    void Start() {
+    void OnEnable() {
         PopulateLevelButtons();
     }
 
@@ -37,7 +45,16 @@ public class LevelSelectManager : MonoBehaviour {
             }
 
             LevelButton newButton = Instantiate(_levelButtonPrefab, _buttonContainer);
+
             bool isUnlocked = displayedLevelIndex <= unlockedIndex;
+
+            if(_test_lockAllLevels && displayedLevelIndex > 0) {
+                isUnlocked = false;
+            }
+
+            if(_test_unlockAllLevels) {
+                isUnlocked = true;
+            }
 
             newButton.Initialize(displayedLevelIndex, level.Rows, level.Columns, level.LevelName, isUnlocked);
             _activeButtons.Add(newButton);

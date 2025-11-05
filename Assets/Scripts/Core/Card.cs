@@ -14,13 +14,20 @@ public class Card : MonoBehaviour {
 
     private bool _isFaceUp = false;
     private Coroutine _flipCoroutine;
+    private RectTransform _rectTransform;
     private const float FLIP_DURATION = 0.3f;
 
     public bool IsFlipping => _flipCoroutine != null;
 
+    private void OnEnable() {
+        _rectTransform.localScale = Vector3.one;
+    }
+
     void Awake() {
         _button = GetComponent<Button>();
         _button.onClick.AddListener(OnCardClicked);
+        _rectTransform = GetComponent<RectTransform>();
+
     }
 
     void Start() {
@@ -30,6 +37,7 @@ public class Card : MonoBehaviour {
     public void Initialize(CardData cardData) {
         CardData = cardData;
         _cardFace.sprite = cardData.CardFaceSprite;
+        _rectTransform.localScale = Vector3.one;
 
         SetFaceDownInstant();
         _button.interactable = false;
