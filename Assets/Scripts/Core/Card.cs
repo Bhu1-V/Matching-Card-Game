@@ -10,6 +10,7 @@ public class Card : MonoBehaviour {
     [SerializeField] private Image _cardBack;
 
     private Button _button;
+    private GameStateManager _gameStateManager;
 
     public CardData CardData { get; private set; }
 
@@ -20,6 +21,7 @@ public class Card : MonoBehaviour {
     void Awake() {
         _button = GetComponent<Button>();
         _button.onClick.AddListener(OnCardClicked);
+        _gameStateManager = Services.Get<GameStateManager>();
     }
 
     public void Initialize(CardData cardData) {
@@ -31,12 +33,15 @@ public class Card : MonoBehaviour {
         _cardBack.enabled = true;
         _cardFace.enabled = false;
         transform.localEulerAngles = Vector3.zero;
+
+        // Ensure card is interactable on init
+        _button.interactable = true;
     }
 
     private void OnCardClicked() {
         if(_isFaceUp) return;
 
-        FlipUp();
+        _gameStateManager.CardWasFlipped(this);
     }
 
     public void FlipUp() {
@@ -51,6 +56,13 @@ public class Card : MonoBehaviour {
         _isFaceUp = false;
 
         StartOrStopCoroutine(180f, 0f);
+    }
+
+    /// <summary>
+    /// Visually "locks" the card when a match is found.
+    /// </summary>
+    public void SetMatched() {
+        _button.interactable = false;
     }
 
     private void StartOrStopCoroutine(float startAngle, float endAngle) {

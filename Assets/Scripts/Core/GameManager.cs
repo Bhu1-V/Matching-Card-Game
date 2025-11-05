@@ -19,6 +19,10 @@ public class GameManager : MonoBehaviour {
     private GameState _currentState;
     private int _currentLevelIndex;
     private GridManager _gridManager;
+    private GameStateManager _gameStateManager;
+    private UIManager _uiManager;
+
+    public LevelDefinition CurrentLevel { get; private set; }
 
     void Awake() {
         Services.Register(this);
@@ -26,6 +30,8 @@ public class GameManager : MonoBehaviour {
 
     void Start() {
         _gridManager = Services.Get<GridManager>();
+        _gameStateManager = Services.Get<GameStateManager>();
+        _uiManager = Services.Get<UIManager>();
         ChangeState(GameState.BOOT);
     }
 
@@ -36,6 +42,9 @@ public class GameManager : MonoBehaviour {
 
         _currentState = newState;
         Debug.Log($"Game State Changed to: {_currentState}");
+
+        // CORE UI LOGIC: Update the UI Manager on every state change
+        _uiManager.ShowPanel(newState);
 
         // OnEnter logic
         switch(newState) {
@@ -54,8 +63,9 @@ public class GameManager : MonoBehaviour {
                     return;
                 }
 
-                LevelDefinition level = _levelDatabase.Levels[_currentLevelIndex];
-                _gridManager.GenerateGrid(level.Columns, level.Rows);
+                CurrentLevel = _levelDatabase.Levels[_currentLevelIndex];
+                _gridManager.GenerateGrid(CurrentLevel.Columns, CurrentLevel.Rows);
+                _gameStateManager.StartGameplay(CurrentLevel.TotalElements / 2);
 
                 ChangeState(GameState.GAMEPLAY);
                 break;
