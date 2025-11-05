@@ -3,6 +3,7 @@ using UnityEngine;
 public class UIManager : MonoBehaviour {
     [SerializeField] private GameObject _levelSelectPanel;
     [SerializeField] private GameObject _gameplayPanel;
+    [SerializeField] private GameObject _gameOverPanel;
 
     void Awake() {
         Services.Register(this);
@@ -17,8 +18,10 @@ public class UIManager : MonoBehaviour {
         _gameplayPanel.SetActive(
             state == GameManager.GameState.GAMEPLAY_START ||
             state == GameManager.GameState.MEMORIZE_START ||
-            state == GameManager.GameState.GAMEPLAY ||
-            state == GameManager.GameState.LEVEL_COMPLETE
+            state == GameManager.GameState.GAMEPLAY
         );
+
+        // Show Game Over panel only on level complete
+        _gameOverPanel.SetActive(state == GameManager.GameState.LEVEL_COMPLETE);
     }
 }

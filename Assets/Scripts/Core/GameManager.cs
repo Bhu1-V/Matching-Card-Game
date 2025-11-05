@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class GameManager : MonoBehaviour {
 
     [SerializeField] private LevelDatabaseSO _levelDatabase;
+    [SerializeField] private GameOverDialog _gameOverDialog;
 
     public enum GameState {
         BOOT,
@@ -19,6 +20,8 @@ public class GameManager : MonoBehaviour {
     private GridManager _gridManager;
     private GameStateManager _gameStateManager;
     private UIManager _uiManager;
+    private PersistenceManager _persistenceManager;
+    private ScoreManager _scoreManager;
 
     public LevelDefinition CurrentLevel { get; private set; }
 
@@ -30,6 +33,8 @@ public class GameManager : MonoBehaviour {
         _gridManager = Services.Get<GridManager>();
         _gameStateManager = Services.Get<GameStateManager>();
         _uiManager = Services.Get<UIManager>();
+        _persistenceManager = Services.Get<PersistenceManager>();
+        _scoreManager = Services.Get<ScoreManager>();
         ChangeState(GameState.BOOT);
     }
 
@@ -75,6 +80,21 @@ public class GameManager : MonoBehaviour {
                 break;
 
             case GameState.LEVEL_COMPLETE:
+                // --- Save Progress ---
+                int currentScore = _scoreManager.CurrentScore;
+                string levelID = CurrentLevel.LevelName; // Use LevelName as the unique ID
+                _persistenceManager.UpdateHighScore(levelID, currentScore);
+
+                int nextLevelIndex = _currentLevelIndex + 1;
+                bool hasNextLevel = nextLevelIndex < _levelDatabase.Levels.Count;
+
+                if(hasNextLevel) {
+                    _persistenceManager.UnlockNextLevel(nextLevelIndex);
+                }
+
+                // --- Populate Dialog ---
+                int highScore = _persistenceManager.GetHighScore(levelID);
+                _gameOverDialog.Populate(currentScore, highScore, _currentLevelIndex, hasNextLevel);
                 break;
         }
     }
