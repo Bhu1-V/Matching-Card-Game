@@ -14,7 +14,7 @@ public class DynamicGridScaler : MonoBehaviour {
     [SerializeField] private float _spacingRatio = 0.1f;
 
     private GridLayoutGroup _gridLayoutGroup;
-    private RectTransform _rectTransform; // RectTransform of this component
+    private RectTransform _rectTransform;
     private RectTransform _parentRectTransform;
 
     private int _columns;
@@ -32,10 +32,11 @@ public class DynamicGridScaler : MonoBehaviour {
         }
     }
 
+    // This method now accepts the aspect ratio
     public void UpdateGridDimensions(int columns, int rows, float cardAspectRatio) {
         _columns = columns;
         _rows = rows;
-        _cardAspectRatio = (cardAspectRatio <= 0) ? 1f : cardAspectRatio; // Safety check
+        _cardAspectRatio = (cardAspectRatio <= 0) ? 1f : cardAspectRatio;
 
         _gridLayoutGroup.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         _gridLayoutGroup.constraintCount = columns;
@@ -43,7 +44,6 @@ public class DynamicGridScaler : MonoBehaviour {
         CalculateLayout();
     }
 
-    // This is a built-in Unity callback
     private void OnRectTransformDimensionsChange() {
         if(_columns > 0 && _rows > 0) {
             CalculateLayout();
@@ -71,21 +71,13 @@ public class DynamicGridScaler : MonoBehaviour {
         float availableWidth = parentWidth - paddingH;
         float availableHeight = parentHeight - paddingV;
 
-        // Find the largest cell width that fits both constraints, respecting aspect and spacing ratios.
-        // Let cw = cell width, s = spacing.
-        // Assume spacing (s) is based on cell width: s = cw * _spacingRatio
+        // Find the largest cell width that fits both constraints
 
         // Constraint 1: Fit Width
-        // Total width = (cols * cw) + ( (cols - 1) * s )
-        // Total width = cw * (cols + (cols - 1) * _spacingRatio)
         float widthUnit = _columns + (_columns - 1) * _spacingRatio;
         float cellWidth_fromWidth = availableWidth / widthUnit;
 
         // Constraint 2: Fit Height
-        // Let ch = cell height. ch = cw / _cardAspectRatio
-        // Total height = (rows * ch) + ( (rows - 1) * s )
-        // Total height = (rows * (cw / _cardAspectRatio)) + ( (rows - 1) * cw * _spacingRatio )
-        // Total height = cw * ( (rows / _cardAspectRatio) + (rows - 1) * _spacingRatio )
         float heightUnit = (_rows / _cardAspectRatio) + (_rows - 1) * _spacingRatio;
         float cellWidth_fromHeight = (heightUnit <= 0) ? float.MaxValue : (availableHeight / heightUnit);
 

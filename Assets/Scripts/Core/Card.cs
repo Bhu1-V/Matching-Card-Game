@@ -1,12 +1,10 @@
 using UnityEngine;
 using System.Collections;
-using UnityEngine.UI; // Required for Image and Button
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
 public class Card : MonoBehaviour {
-    [Tooltip("The Image component for the card's face")]
     [SerializeField] private Image _cardFace;
-    [Tooltip("The Image component for the card's back")]
     [SerializeField] private Image _cardBack;
 
     private Button _button;
@@ -18,6 +16,8 @@ public class Card : MonoBehaviour {
     private Coroutine _flipCoroutine;
     private const float FLIP_DURATION = 0.3f;
 
+    public bool IsFlipping => _flipCoroutine != null;
+
     void Awake() {
         _button = GetComponent<Button>();
         _button.onClick.AddListener(OnCardClicked);
@@ -28,41 +28,49 @@ public class Card : MonoBehaviour {
         CardData = cardData;
         _cardFace.sprite = cardData.CardFaceSprite;
 
-        // Start face down
-        _isFaceUp = false;
-        _cardBack.enabled = true;
-        _cardFace.enabled = false;
-        transform.localEulerAngles = Vector3.zero;
-
-        // Ensure card is interactable on init
-        _button.interactable = true;
+        SetFaceDownInstant();
+        _button.interactable = false;
     }
 
     private void OnCardClicked() {
         if(_isFaceUp) return;
-
         _gameStateManager.CardWasFlipped(this);
     }
 
     public void FlipUp() {
         if(_isFaceUp) return;
         _isFaceUp = true;
-
         StartOrStopCoroutine(0f, 180f);
     }
 
     public void FlipDown() {
         if(!_isFaceUp) return;
         _isFaceUp = false;
-
         StartOrStopCoroutine(180f, 0f);
     }
 
-    /// <summary>
-    /// Visually "locks" the card when a match is found.
-    /// </summary>
     public void SetMatched() {
         _button.interactable = false;
+    }
+
+    public void SetFaceUpInstant() {
+        _isFaceUp = true;
+        _cardBack.enabled = false;
+        _cardFace.enabled = true;
+        transform.localEulerAngles = new Vector3(0, 180f, 0);
+        if(_flipCoroutine != null) StopCoroutine(_flipCoroutine);
+    }
+
+    public void SetFaceDownInstant() {
+        _isFaceUp = false;
+        _cardBack.enabled = true;
+        _cardFace.enabled = false;
+        transform.localEulerAngles = Vector3.zero;
+        if(_flipCoroutine != null) StopCoroutine(_flipCoroutine);
+    }
+
+    public void SetInteractable(bool interactable) {
+        _button.interactable = interactable;
     }
 
     private void StartOrStopCoroutine(float startAngle, float endAngle) {
@@ -83,10 +91,9 @@ public class Card : MonoBehaviour {
             float angle = Mathf.Lerp(startAngle, endAngle, t);
             transform.localEulerAngles = new Vector3(0, angle, 0);
 
-            // Swap sprite at 90-degree midpoint
-            if(angle >= 90f && !swapped) {
+            if((endAngle == 180f && angle >= 90f && !swapped) || (endAngle == 0f && angle <= 90f && !swapped && startAngle == 180f)) {
                 swapped = true;
-                bool isFlippingUp = (endAngle == 180f);
+                bool isFlippingUp = (angle >= 90f);
                 _cardBack.enabled = !isFlippingUp;
                 _cardFace.enabled = isFlippingUp;
             }

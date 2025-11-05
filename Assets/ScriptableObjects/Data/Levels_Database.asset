@@ -16,25 +16,30 @@ MonoBehaviour:
   - LevelName: Level 1
     Columns: 2
     Rows: 2
+    MemorizeTime: 2
     TotalElements: 4
     IsValid: 1
   - LevelName: Level 2
     Columns: 4
     Rows: 2
+    MemorizeTime: 3
     TotalElements: 8
     IsValid: 1
   - LevelName: Level 3
     Columns: 4
     Rows: 4
+    MemorizeTime: 3
     TotalElements: 16
     IsValid: 1
   - LevelName: Level 4
     Columns: 6
     Rows: 4
+    MemorizeTime: 3
     TotalElements: 24
     IsValid: 1
   - LevelName: Level 5
     Columns: 2
     Rows: 7
+    MemorizeTime: 6
     TotalElements: 14
     IsValid: 1

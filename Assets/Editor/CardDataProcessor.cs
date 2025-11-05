@@ -8,6 +8,7 @@ public class CardDataProcessor : EditorWindow {
 
     private const string SPRITE_SOURCE_PATH = "Assets/Sprites/Cards";
     private const string CARD_DATA_TARGET_PATH = "Assets/ScriptableObjects/Data/Cards Data";
+    private const string BACK_CARD_NAME = "backCard";
 
     [MenuItem("Tools/Card Match/Process Card Sprites")]
     public static void ShowWindow() {
@@ -52,6 +53,7 @@ public class CardDataProcessor : EditorWindow {
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
 
                 if(sprite == null) continue;
+                if(sprite.name == BACK_CARD_NAME) continue;
 
                 string assetName = sprite.name;
                 string assetPath = Path.Combine(CARD_DATA_TARGET_PATH, $"{assetName}.asset");

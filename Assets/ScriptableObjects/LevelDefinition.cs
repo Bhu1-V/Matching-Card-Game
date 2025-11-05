@@ -20,6 +20,9 @@ public class LevelDefinition {
     [Range(MIN_SIZE, MAX_SIZE)]
     public int Rows = 4;
 
+    [Tooltip("Time at the start of level for player to memorize cards.")]
+    public float MemorizeTime = 2.0f;
+
     [Header("Grid Status")]
     [Tooltip("Total elements in the grid. MUST be an even number.")]
     public int TotalElements;

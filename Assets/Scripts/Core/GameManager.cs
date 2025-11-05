@@ -1,17 +1,15 @@
 using UnityEngine;
+using System.Collections.Generic;
 
-/// <summary>
-/// The main entry point and orchestrator of the game's flow.
-/// </summary>
 public class GameManager : MonoBehaviour {
 
-    [Tooltip("The ScriptableObject containing all level definitions")]
     [SerializeField] private LevelDatabaseSO _levelDatabase;
 
     public enum GameState {
         BOOT,
         LEVEL_SELECT,
         GAMEPLAY_START,
+        MEMORIZE_START,
         GAMEPLAY,
         LEVEL_COMPLETE
     }
@@ -43,7 +41,6 @@ public class GameManager : MonoBehaviour {
         _currentState = newState;
         Debug.Log($"Game State Changed to: {_currentState}");
 
-        // CORE UI LOGIC: Update the UI Manager on every state change
         _uiManager.ShowPanel(newState);
 
         // OnEnter logic
@@ -53,7 +50,7 @@ public class GameManager : MonoBehaviour {
                 break;
 
             case GameState.LEVEL_SELECT:
-                _gridManager.ClearGrid(); // Clear grid if returning to menu
+                _gridManager.ClearGrid();
                 break;
 
             case GameState.GAMEPLAY_START:
@@ -64,10 +61,14 @@ public class GameManager : MonoBehaviour {
                 }
 
                 CurrentLevel = _levelDatabase.Levels[_currentLevelIndex];
-                _gridManager.GenerateGrid(CurrentLevel.Columns, CurrentLevel.Rows);
-                _gameStateManager.StartGameplay(CurrentLevel.TotalElements / 2);
+                List<Card> cards = _gridManager.GenerateGrid(CurrentLevel.Columns, CurrentLevel.Rows);
+                _gameStateManager.StartGameplay(CurrentLevel.TotalElements / 2, cards);
 
-                ChangeState(GameState.GAMEPLAY);
+                ChangeState(GameState.MEMORIZE_START);
+                break;
+
+            case GameState.MEMORIZE_START:
+                _gameStateManager.StartMemorizePhase(CurrentLevel.MemorizeTime);
                 break;
 
             case GameState.GAMEPLAY:

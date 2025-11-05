@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine.UI; // Required for GridLayoutGroup
+using UnityEngine.UI;
 
 public class GridManager : MonoBehaviour {
 
@@ -26,23 +26,24 @@ public class GridManager : MonoBehaviour {
         _gridScaler = _gridContainer.GetComponent<DynamicGridScaler>();
     }
 
-    public void GenerateGrid(int columns, int rows) {
+    public List<Card> GenerateGrid(int columns, int rows) {
         ClearGrid();
 
         // --- Get Aspect Ratio ---
         float cardAspectRatio = 1f; // Default to 1:1
         if(_allCardData != null && _allCardData.Count > 0 && _allCardData[0] != null && _allCardData[0].CardFaceSprite != null) {
+
             Sprite sprite = _allCardData[0].CardFaceSprite;
+
             if(sprite.rect.height > 0) {
                 cardAspectRatio = sprite.rect.width / sprite.rect.height;
             } else {
-                Debug.LogWarning("GridManager: Card Face Sprite height is zero, defaulting to 1:1 aspect ratio.");
+                Debug.LogWarning("GridManager: Card Face Sprite's rect height is zero, defaulting to 1:1 aspect ratio.");
             }
         } else {
             Debug.LogWarning("GridManager: _allCardData is not set up, defaulting to 1:1 aspect ratio.");
         }
 
-        // Update the grid scaler with the new dimensions and aspect ratio
         if(_gridScaler != null) {
             _gridScaler.UpdateGridDimensions(columns, rows, cardAspectRatio);
         } else {
@@ -54,7 +55,7 @@ public class GridManager : MonoBehaviour {
 
         if(_allCardData.Count < pairCount) {
             Debug.LogError("GridManager: Not enough unique CardData to build the grid!");
-            return;
+            return _activeCards;
         }
 
         // 1. Create the deck
@@ -74,6 +75,8 @@ public class GridManager : MonoBehaviour {
             card.Initialize(deck[i]);
             _activeCards.Add(card);
         }
+
+        return _activeCards;
     }
 
     public void ClearGrid() {
