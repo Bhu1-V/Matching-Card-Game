@@ -7,12 +7,14 @@ public class GameStateManager : MonoBehaviour {
     private Queue<Card> _flipQueue = new Queue<Card>();
     private List<Card> _cardsBeingCompared = new List<Card>();
     private GameManager _gameManager;
+    private ScoreManager _scoreManager;
     private List<Card> _activeCards;
 
     private int _totalPairs;
     private int _matchedPairs;
     private bool _canFlip = false;
     private const float MISMATCH_DELAY = 0.5f;
+    private const int SCORE_PER_MATCH = 100;
 
     void Awake() {
         Services.Register(this);
@@ -20,6 +22,7 @@ public class GameStateManager : MonoBehaviour {
 
     void Start() {
         _gameManager = Services.Get<GameManager>();
+        _scoreManager = Services.Get<ScoreManager>();
     }
 
     public void StartGameplay(int totalPairs, List<Card> cards) {
@@ -29,6 +32,7 @@ public class GameStateManager : MonoBehaviour {
         _flipQueue.Clear();
         _cardsBeingCompared.Clear();
         _activeCards = cards;
+        _scoreManager.ResetScore();
     }
 
     public void StartMemorizePhase(float duration) {
@@ -109,6 +113,7 @@ public class GameStateManager : MonoBehaviour {
             _matchedPairs++;
             c1.SetMatched();
             c2.SetMatched();
+            _scoreManager.AddScore(SCORE_PER_MATCH); 
 
             if(_matchedPairs >= _totalPairs) {
                 _gameManager.ChangeState(GameManager.GameState.LEVEL_COMPLETE);
