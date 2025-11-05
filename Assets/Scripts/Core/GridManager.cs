@@ -3,15 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.UI; // Required for GridLayoutGroup
 
-/// <summary>
-/// Handles generation and layout of the card grid.
-/// </summary>
 public class GridManager : MonoBehaviour {
 
-    [Tooltip("The parent object that has the GridLayoutGroup component")]
     [SerializeField] private Transform _gridContainer;
-
-    [Tooltip("A list of all unique CardData ScriptableObjects to be used in the game")]
     [SerializeField] private List<CardData> _allCardData;
 
     private CardPool _cardPool;
@@ -32,15 +26,25 @@ public class GridManager : MonoBehaviour {
         _gridScaler = _gridContainer.GetComponent<DynamicGridScaler>();
     }
 
-    /// <summary>
-    /// Clears the existing grid and generates a new one.
-    /// </summary>
     public void GenerateGrid(int columns, int rows) {
         ClearGrid();
 
-        // Update the grid scaler with the new dimensions
+        // --- Get Aspect Ratio ---
+        float cardAspectRatio = 1f; // Default to 1:1
+        if(_allCardData != null && _allCardData.Count > 0 && _allCardData[0] != null && _allCardData[0].CardFaceSprite != null) {
+            Sprite sprite = _allCardData[0].CardFaceSprite;
+            if(sprite.rect.height > 0) {
+                cardAspectRatio = sprite.rect.width / sprite.rect.height;
+            } else {
+                Debug.LogWarning("GridManager: Card Face Sprite height is zero, defaulting to 1:1 aspect ratio.");
+            }
+        } else {
+            Debug.LogWarning("GridManager: _allCardData is not set up, defaulting to 1:1 aspect ratio.");
+        }
+
+        // Update the grid scaler with the new dimensions and aspect ratio
         if(_gridScaler != null) {
-            _gridScaler.UpdateGridDimensions(columns, rows);
+            _gridScaler.UpdateGridDimensions(columns, rows, cardAspectRatio);
         } else {
             Debug.LogError("GridManager: DynamicGridScaler component not found on grid container!");
         }
@@ -72,10 +76,8 @@ public class GridManager : MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// Returns all active cards to the pool.
-    /// </summary>
     public void ClearGrid() {
+        if(_cardPool == null) return;
         foreach(Card card in _activeCards) {
             _cardPool.Return(card);
         }
