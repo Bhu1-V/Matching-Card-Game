@@ -5,7 +5,6 @@ using UnityEngine;
 /// </summary>
 public class GameStateManager : MonoBehaviour {
     void Awake() {
-        // Register this manager with the ServiceLocator
         Services.Register(this);
     }
 }
