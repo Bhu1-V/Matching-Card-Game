@@ -46,17 +46,24 @@ public class LevelSelectManager : MonoBehaviour {
 
             LevelButton newButton = Instantiate(_levelButtonPrefab, _buttonContainer);
 
+            // --- Determine Lock State ---
             bool isUnlocked = displayedLevelIndex <= unlockedIndex;
+            if(_test_lockAllLevels && displayedLevelIndex > 0) isUnlocked = false;
+            if(_test_unlockAllLevels) isUnlocked = true;
 
-            if(_test_lockAllLevels && displayedLevelIndex > 0) {
-                isUnlocked = false;
-            }
+            // --- Retrieve High Score ---
+            string levelID = level.LevelName;
+            int highScore = persistence.GetHighScore(levelID);
 
-            if(_test_unlockAllLevels) {
-                isUnlocked = true;
-            }
-
-            newButton.Initialize(displayedLevelIndex, level.Rows, level.Columns, level.LevelName, isUnlocked);
+            // --- Initialize Button ---
+            newButton.Initialize(
+                displayedLevelIndex,
+                level.Rows,
+                level.Columns,
+                level.LevelName,
+                isUnlocked,
+                highScore
+            );
             _activeButtons.Add(newButton);
 
             displayedLevelIndex++;
