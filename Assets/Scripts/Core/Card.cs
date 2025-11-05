@@ -21,6 +21,9 @@ public class Card : MonoBehaviour {
     void Awake() {
         _button = GetComponent<Button>();
         _button.onClick.AddListener(OnCardClicked);
+    }
+
+    void Start() {
         _gameStateManager = Services.Get<GameStateManager>();
     }
 

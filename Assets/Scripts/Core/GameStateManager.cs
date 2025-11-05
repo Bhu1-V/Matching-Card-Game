@@ -8,6 +8,7 @@ public class GameStateManager : MonoBehaviour {
     private List<Card> _cardsBeingCompared = new List<Card>();
     private GameManager _gameManager;
     private ScoreManager _scoreManager;
+    private SoundManager _soundManager;
     private List<Card> _activeCards;
 
     private int _totalPairs;
@@ -23,6 +24,7 @@ public class GameStateManager : MonoBehaviour {
     void Start() {
         _gameManager = Services.Get<GameManager>();
         _scoreManager = Services.Get<ScoreManager>();
+        _soundManager = Services.Get<SoundManager>();
     }
 
     public void StartGameplay(int totalPairs, List<Card> cards) {
@@ -43,29 +45,22 @@ public class GameStateManager : MonoBehaviour {
         _canFlip = false;
 
         if(duration > 0) {
-            // Show all cards
             foreach(Card card in _activeCards) {
                 card.SetFaceUpInstant();
             }
-
-            // Wait for the specified duration
             yield return new WaitForSeconds(duration);
         }
 
-        // Start the flip-down animation for all cards
         foreach(Card card in _activeCards) {
             card.FlipDown();
         }
 
-        // Wait for ALL animations to complete
         yield return StartCoroutine(WaitForAllCardFlips());
 
-        // Now that all cards are face-down, enable interaction
         foreach(Card card in _activeCards) {
             card.SetInteractable(true);
         }
 
-        // Unlock input and move to the main GAMEPLAY state
         _canFlip = true;
         _gameManager.ChangeState(GameManager.GameState.GAMEPLAY);
     }
@@ -73,15 +68,15 @@ public class GameStateManager : MonoBehaviour {
     private IEnumerator WaitForAllCardFlips() {
         bool allDone = false;
         while(!allDone) {
-            allDone = true; // Assume all are done
+            allDone = true;
             foreach(Card card in _activeCards) {
                 if(card.IsFlipping) {
-                    allDone = false; // Found one still flipping
+                    allDone = false;
                     break;
                 }
             }
             if(!allDone) {
-                yield return null; // Wait for the next frame
+                yield return null;
             }
         }
     }
@@ -91,6 +86,7 @@ public class GameStateManager : MonoBehaviour {
             return;
         }
 
+        _soundManager.PlaySound(SoundManager.SoundType.FLIP);
         _flipQueue.Enqueue(card);
         card.FlipUp();
     }
@@ -110,15 +106,21 @@ public class GameStateManager : MonoBehaviour {
         yield return new WaitForSeconds(MISMATCH_DELAY);
 
         if(c1.CardData.CardID == c2.CardData.CardID) {
+            // Match
             _matchedPairs++;
             c1.SetMatched();
             c2.SetMatched();
-            _scoreManager.AddScore(SCORE_PER_MATCH); 
+            _scoreManager.AddScore(SCORE_PER_MATCH);
+            _soundManager.PlaySound(SoundManager.SoundType.MATCH);
 
             if(_matchedPairs >= _totalPairs) {
+                // Level Complete
+                _soundManager.PlaySound(SoundManager.SoundType.GAMEOVER);
                 _gameManager.ChangeState(GameManager.GameState.LEVEL_COMPLETE);
             }
         } else {
+            // Mismatch
+            _soundManager.PlaySound(SoundManager.SoundType.MISMATCH);
             c1.FlipDown();
             c2.FlipDown();
         }
