@@ -1,17 +1,26 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.UI; // Required for Image and Button
 
+[RequireComponent(typeof(Button))]
 public class Card : MonoBehaviour {
-    [Tooltip("The SpriteRenderer for the card's face")]
-    [SerializeField] private SpriteRenderer _cardFace;
-    [Tooltip("The SpriteRenderer for the card's back")]
-    [SerializeField] private SpriteRenderer _cardBack;
+    [Tooltip("The Image component for the card's face")]
+    [SerializeField] private Image _cardFace;
+    [Tooltip("The Image component for the card's back")]
+    [SerializeField] private Image _cardBack;
+
+    private Button _button;
 
     public CardData CardData { get; private set; }
 
     private bool _isFaceUp = false;
     private Coroutine _flipCoroutine;
     private const float FLIP_DURATION = 0.3f;
+
+    void Awake() {
+        _button = GetComponent<Button>();
+        _button.onClick.AddListener(OnCardClicked);
+    }
 
     public void Initialize(CardData cardData) {
         CardData = cardData;
@@ -24,7 +33,7 @@ public class Card : MonoBehaviour {
         transform.localEulerAngles = Vector3.zero;
     }
 
-    private void OnMouseDown() {
+    private void OnCardClicked() {
         if(_isFaceUp) return;
 
         FlipUp();
