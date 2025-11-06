@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using UnityEngine.UI;
 
 public class GameStateManager : MonoBehaviour {
 
@@ -14,10 +15,13 @@ public class GameStateManager : MonoBehaviour {
 
     private int _totalPairs;
     private int _matchedPairs;
+    private bool _isShowingHelp;
     private bool _isGameplayActive = false;
     private const float MISMATCH_DELAY = 0.5f;
+    private const int HELP_COST = 25;
 
     private WaitForSeconds _mismatchDelayWait;
+    public bool IsShowingHelp => _isShowingHelp;
 
     void Awake() {
         Services.Register(this);
@@ -111,6 +115,62 @@ public class GameStateManager : MonoBehaviour {
                 yield return null;
             }
         }
+    }
+
+    public void ShowHelp() {
+        if(_isShowingHelp || !_isGameplayActive) {
+            return; // Already running help or gameplay not active
+        }
+        StartCoroutine(ShowHelpCoroutine());
+    }
+
+    private IEnumerator ShowHelpCoroutine() {
+        _isShowingHelp = true;
+        _isGameplayActive = false;
+
+        if(_scoreManager != null) {
+            // Define the cost here, or you could get this from ScoreManager settings.
+            _scoreManager.ApplyPenalty(HELP_COST);
+        }
+
+        const float flipDuration = 0.3f;
+        List<Card> cardsToFlip = new List<Card>();
+
+        // 1. Find all unmatched, face-down cards and flip them UP
+        foreach(Card card in _activeCards) {
+            if(card == null || !card.gameObject.activeInHierarchy) continue;
+
+            // We identify "unmatched" cards by checking if their button is interactable
+            Button cardButton = card.GetComponent<Button>();
+            if(cardButton != null && cardButton.interactable && !card.IsFaceUp) {
+                cardsToFlip.Add(card);
+                card.FlipUp();
+            }
+        }
+
+        // 2. Wait for flip-up animations to finish
+        if(cardsToFlip.Count > 0) {
+            yield return new WaitForSeconds(flipDuration + 0.1f); // Wait for anim
+        }
+
+        // 3. Wait for the 2-second "help" view
+        yield return new WaitForSeconds(2.0f);
+
+        // 4. Flip all those cards back DOWN
+        foreach(Card card in cardsToFlip) {
+            if(card != null && card.gameObject.activeInHierarchy) {
+                card.FlipDown();
+            }
+        }
+
+        // 5. Wait for flip-down animations to finish
+        if(cardsToFlip.Count > 0) {
+            yield return new WaitForSeconds(flipDuration + 0.1f);
+        }
+
+        // 6. Resume gameplay
+        _isShowingHelp = false;
+        _isGameplayActive = true;
     }
 
     public void CardWasFlipped(Card card) {

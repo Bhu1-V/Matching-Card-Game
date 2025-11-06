@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 
 using UnityEngine;
 
@@ -40,3 +41,4 @@ public class ReadOnlyDrawer : UnityEditor.PropertyDrawer {
         return UnityEditor.EditorGUI.GetPropertyHeight(property, label, true);
     }
 }
+#endif

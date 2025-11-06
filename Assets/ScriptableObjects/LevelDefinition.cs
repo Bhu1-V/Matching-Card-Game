@@ -33,8 +33,10 @@ public class LevelDefinition {
     [Tooltip("Is the current configuration valid?")]
     public bool IsValid;
 
+#if UNITY_EDITOR
     [Tooltip("Read-only message explaining the validation status.")]
     [ReadOnlyTextArea] public string ValidationMessage;
+#endif
 
     public void Validate() {
         // Rule 1: Enforce Columns >= Rows

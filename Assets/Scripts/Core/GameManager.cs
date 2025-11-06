@@ -40,9 +40,6 @@ public class GameManager : MonoBehaviour {
     }
 
     public void ChangeState(GameState newState) {
-        // OnExit logic
-        switch(_currentState) {
-        }
 
         _currentState = newState;
         Debug.Log($"Game State Changed to: {_currentState}");

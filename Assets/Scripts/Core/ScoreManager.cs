@@ -59,8 +59,12 @@ public class ScoreManager : MonoBehaviour {
             OnComboChanged?.Invoke(CurrentCombo);
         }
 
+        ApplyPenalty(_mismatchPenalty);
+    }
+
+    public void ApplyPenalty(int penaltyAmount) {
         // Apply penalty, ensuring score doesn't go below zero
-        CurrentScore -= _mismatchPenalty;
+        CurrentScore -= penaltyAmount;
         if(CurrentScore < 0) {
             CurrentScore = 0;
         }

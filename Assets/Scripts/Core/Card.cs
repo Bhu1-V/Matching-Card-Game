@@ -13,6 +13,7 @@ public class Card : MonoBehaviour {
     public CardData CardData { get; private set; }
 
     private bool _isFaceUp = false;
+    public bool IsFaceUp => _isFaceUp;
     private Coroutine _flipCoroutine;
     private RectTransform _rectTransform;
 
