@@ -9,13 +9,16 @@ public class GameStateManager : MonoBehaviour {
     private GameManager _gameManager;
     private ScoreManager _scoreManager;
     private SoundManager _soundManager;
+    private UIManager _uiManager;
     private List<Card> _activeCards;
 
     private int _totalPairs;
     private int _matchedPairs;
-    private bool _canFlip = false;
+    private bool _isGameplayActive = false;
     private const float MISMATCH_DELAY = 0.5f;
     private const int SCORE_PER_MATCH = 100;
+
+    private WaitForSeconds _mismatchDelayWait;
 
     void Awake() {
         Services.Register(this);
@@ -25,12 +28,14 @@ public class GameStateManager : MonoBehaviour {
         _gameManager = Services.Get<GameManager>();
         _scoreManager = Services.Get<ScoreManager>();
         _soundManager = Services.Get<SoundManager>();
+        _uiManager = Services.Get<UIManager>();
+        _mismatchDelayWait = new WaitForSeconds(MISMATCH_DELAY);
     }
 
     public void StartGameplay(int totalPairs, List<Card> cards) {
         _totalPairs = totalPairs;
         _matchedPairs = 0;
-        _canFlip = false;
+        _isGameplayActive = false;
         _flipQueue.Clear();
         _cardsBeingCompared.Clear();
         _activeCards = cards;
@@ -42,13 +47,21 @@ public class GameStateManager : MonoBehaviour {
     }
 
     private IEnumerator RunMemorizePhase(float duration) {
-        _canFlip = false;
+        _isGameplayActive = false;
+        CircularTimer timer = _uiManager.GetMemorizeTimer();
 
         if(duration > 0) {
             foreach(Card card in _activeCards) {
                 card.SetFaceUpInstant();
             }
-            yield return new WaitForSeconds(duration);
+
+            if(timer != null) {
+                timer.StartTimer(duration);
+                yield return new WaitUntil(() => timer.IsRunning == false);
+            } else {
+                Debug.LogWarning("GameStateManager: No CircularTimer assigned to UIManager. Using WaitForSeconds fallback.");
+                yield return new WaitForSeconds(duration);
+            }
         }
 
         foreach(Card card in _activeCards) {
@@ -61,7 +74,7 @@ public class GameStateManager : MonoBehaviour {
             card.SetInteractable(true);
         }
 
-        _canFlip = true;
+        _isGameplayActive = true;
         _gameManager.ChangeState(GameManager.GameState.GAMEPLAY);
     }
 
@@ -82,7 +95,7 @@ public class GameStateManager : MonoBehaviour {
     }
 
     public void CardWasFlipped(Card card) {
-        if(!_canFlip || _flipQueue.Contains(card) || _cardsBeingCompared.Contains(card)) {
+        if(!_isGameplayActive || _flipQueue.Contains(card) || _cardsBeingCompared.Contains(card)) {
             return;
         }
 
@@ -92,10 +105,10 @@ public class GameStateManager : MonoBehaviour {
     }
 
     void Update() {
-        if(_canFlip == false) return;
+        if(_isGameplayActive == false) return;
 
         if(_cardsBeingCompared.Count == 0 && _flipQueue.Count >= 2) {
-            _canFlip = false;
+            // Pull the next two cards from the queue to be compared
             _cardsBeingCompared.Add(_flipQueue.Dequeue());
             _cardsBeingCompared.Add(_flipQueue.Dequeue());
             StartCoroutine(DoComparison(_cardsBeingCompared[0], _cardsBeingCompared[1]));
@@ -103,7 +116,7 @@ public class GameStateManager : MonoBehaviour {
     }
 
     private IEnumerator DoComparison(Card c1, Card c2) {
-        yield return new WaitForSeconds(MISMATCH_DELAY);
+        yield return _mismatchDelayWait;
 
         if(c1.CardData.CardID == c2.CardData.CardID) {
             // Match
@@ -115,6 +128,7 @@ public class GameStateManager : MonoBehaviour {
 
             if(_matchedPairs >= _totalPairs) {
                 // Level Complete
+                _isGameplayActive = false;
                 _soundManager.PlaySound(SoundManager.SoundType.GAMEOVER);
                 _gameManager.ChangeState(GameManager.GameState.LEVEL_COMPLETE);
             }
@@ -126,6 +140,5 @@ public class GameStateManager : MonoBehaviour {
         }
 
         _cardsBeingCompared.Clear();
-        _canFlip = true;
     }
 }
