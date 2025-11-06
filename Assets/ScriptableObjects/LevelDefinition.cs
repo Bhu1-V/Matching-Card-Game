@@ -1,4 +1,6 @@
 using System;
+using System.ComponentModel;
+using Unity.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -29,6 +31,9 @@ public class LevelDefinition {
 
     [Tooltip("Is the current configuration valid?")]
     public bool IsValid;
+
+    [Tooltip("Read-only message explaining the validation status.")]
+    [ReadOnlyTextArea] public string ValidationMessage;
 
     public void Validate() {
         // Rule 1: Enforce Columns >= Rows

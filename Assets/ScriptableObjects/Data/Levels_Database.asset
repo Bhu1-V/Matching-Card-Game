@@ -19,39 +19,47 @@ MonoBehaviour:
     MemorizeTime: 2
     TotalElements: 4
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 2 pairs. (21 unique cards available)'
   - LevelName: Level 2
     Columns: 5
     Rows: 2
     MemorizeTime: 6
     TotalElements: 10
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 5 pairs. (21 unique cards available)'
   - LevelName: Level 3
     Columns: 4
     Rows: 3
     MemorizeTime: 3
     TotalElements: 12
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 6 pairs. (21 unique cards available)'
   - LevelName: Level 4
     Columns: 4
     Rows: 4
     MemorizeTime: 3
     TotalElements: 16
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 8 pairs. (21 unique cards available)'
   - LevelName: Level 5
     Columns: 5
     Rows: 4
     MemorizeTime: 3
     TotalElements: 20
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 10 pairs. (21 unique cards available)'
   - LevelName: Level 6
     Columns: 6
     Rows: 4
     MemorizeTime: 6
     TotalElements: 24
     IsValid: 1
+    ValidationMessage: 'Valid: Requires 12 pairs. (21 unique cards available)'
   - LevelName: Level 7
     Columns: 10
     Rows: 10
     MemorizeTime: 6
     TotalElements: 100
-    IsValid: 1
+    IsValid: 0
+    ValidationMessage: 'INVALID: Requires 50 unique cards, but only 21 CardData assets
+      exist in the project.'
