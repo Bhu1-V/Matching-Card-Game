@@ -57,7 +57,7 @@ public class LevelSelectManager : MonoBehaviour {
 
             // --- Initialize Button ---
             newButton.Initialize(
-                displayedLevelIndex,
+                i,
                 level.Rows,
                 level.Columns,
                 level.LevelName,

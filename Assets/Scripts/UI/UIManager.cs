@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour {
     [SerializeField] private GameObject _levelSelectPanel;
@@ -7,9 +8,24 @@ public class UIManager : MonoBehaviour {
 
     [Header("Gameplay Components")]
     [SerializeField] private CircularTimer _memorizeTimer;
+    [SerializeField] private Button _gameplayBackButton;
 
     void Awake() {
         Services.Register(this);
+
+        // Add listener for the new back button
+        if(_gameplayBackButton != null) {
+            _gameplayBackButton.onClick.AddListener(OnGameplayBackClicked);
+        } else {
+            Debug.LogWarning("UIManager: Gameplay Back Button is not assigned in the inspector.");
+        }
+    }
+
+    private void OnGameplayBackClicked() {
+        GameManager gameManager = Services.Get<GameManager>();
+        if(gameManager != null) {
+            gameManager.ChangeState(GameManager.GameState.LEVEL_SELECT);
+        }
     }
 
     public CircularTimer GetMemorizeTimer() => _memorizeTimer;
