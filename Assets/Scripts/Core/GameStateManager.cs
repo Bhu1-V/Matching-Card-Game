@@ -45,6 +45,17 @@ public class GameStateManager : MonoBehaviour {
         _scoreManager.ResetScore();
     }
 
+    public void StopGameplay() {
+        _isGameplayActive = false;
+        _isShowingHelp = false;
+
+        StopAllCoroutines();
+
+        // Clear flip queue and cards being compared
+        _flipQueue.Clear();
+        _cardsBeingCompared.Clear();
+    }
+
     public void StartMemorizePhase(float duration) {
         StartCoroutine(RunMemorizePhase(duration));
     }

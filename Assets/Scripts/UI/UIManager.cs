@@ -37,6 +37,11 @@ public class UIManager : MonoBehaviour {
     }
 
     private void OnGameplayBackClicked() {
+
+        if(_gameStateManager != null) {
+            _gameStateManager.StopGameplay();
+        }
+
         GameManager gameManager = Services.Get<GameManager>();
         if(gameManager != null) {
             gameManager.ChangeState(GameManager.GameState.LEVEL_SELECT);
