@@ -29,6 +29,7 @@ public class ScoreDisplay : MonoBehaviour {
             // Subscribe to score and combo events
             _scoreManager.OnScoreChanged += UpdateScoreText;
             _scoreManager.OnComboChanged += UpdateComboText;
+            _scoreManager.OnScoreReset += HandleScoreReset;
 
             // Initialize text
             UpdateScoreText(_scoreManager.CurrentScore);
@@ -41,6 +42,7 @@ public class ScoreDisplay : MonoBehaviour {
             // Unsubscribe to prevent memory leaks
             _scoreManager.OnScoreChanged -= UpdateScoreText;
             _scoreManager.OnComboChanged -= UpdateComboText;
+            _scoreManager.OnScoreReset -= HandleScoreReset;
         }
     }
 
@@ -76,6 +78,20 @@ public class ScoreDisplay : MonoBehaviour {
         _scoreText.SetText("Score: {0}", _displayedScore);
 
         _scoreTweenCoroutine = null;
+    }
+
+    private void HandleScoreReset() {
+        if(_scoreText == null) return;
+
+        // Stop any active tweens
+        if(_scoreTweenCoroutine != null) {
+            StopCoroutine(_scoreTweenCoroutine);
+            _scoreTweenCoroutine = null;
+        }
+
+        // Instantly set the score to 0
+        _displayedScore = 0;
+        _scoreText.SetText("Score: 0");
     }
 
     private void UpdateComboText(int combo) {

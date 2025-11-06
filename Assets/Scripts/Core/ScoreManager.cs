@@ -20,6 +20,7 @@ public class ScoreManager : MonoBehaviour {
     // Event for UI to subscribe to
     public event Action<int> OnScoreChanged;
     public event Action<int> OnComboChanged;
+    public event Action OnScoreReset;
 
     void Awake() {
         Services.Register(this);
@@ -27,6 +28,7 @@ public class ScoreManager : MonoBehaviour {
 
     public void ResetScore() {
         CurrentScore = 0;
+        OnScoreReset?.Invoke();
         OnScoreChanged?.Invoke(CurrentScore);
 
         CurrentCombo = 0;
