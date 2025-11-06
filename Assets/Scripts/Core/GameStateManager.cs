@@ -16,7 +16,6 @@ public class GameStateManager : MonoBehaviour {
     private int _matchedPairs;
     private bool _isGameplayActive = false;
     private const float MISMATCH_DELAY = 0.5f;
-    private const int SCORE_PER_MATCH = 100;
 
     private WaitForSeconds _mismatchDelayWait;
 
@@ -123,7 +122,9 @@ public class GameStateManager : MonoBehaviour {
             _matchedPairs++;
             c1.SetMatched();
             c2.SetMatched();
-            _scoreManager.AddScore(SCORE_PER_MATCH);
+
+            _scoreManager.RegisterMatch();
+
             _soundManager.PlaySound(SoundManager.SoundType.MATCH);
 
             if(_matchedPairs >= _totalPairs) {
@@ -135,6 +136,8 @@ public class GameStateManager : MonoBehaviour {
         } else {
             // Mismatch
             _soundManager.PlaySound(SoundManager.SoundType.MISMATCH);
+            _scoreManager.RegisterMismatch();
+
             c1.FlipDown();
             c2.FlipDown();
         }

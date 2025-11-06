@@ -20,7 +20,11 @@ public class LevelButton : MonoBehaviour {
         if(_highScoreText != null) {
             _highScoreText.gameObject.SetActive(isUnlocked);
             // Display the high score if it's greater than 0, otherwise show '-'
-            _highScoreText.text = (highScore > 0) ? $"Best: {highScore}" : "Best: -";
+            if(highScore > 0) {
+                _highScoreText.SetText($"Best: {0}", highScore);
+            } else {
+                _highScoreText.SetText("Best: -");
+            }
         }
 
         if(!isUnlocked) {

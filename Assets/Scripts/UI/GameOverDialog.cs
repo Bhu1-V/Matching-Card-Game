@@ -31,8 +31,8 @@ public class GameOverDialog : MonoBehaviour {
     /// </summary>
     public void Populate(int yourScore, int highScore, int currentLevelIndex, bool hasNextLevel) {
         _currentLevelIndex = currentLevelIndex;
-        _yourScoreText.text = $"Your Score: {yourScore}";
-        _highScoreText.text = $"High Score: {highScore}";
+        _yourScoreText.SetText($"Your Score: {yourScore}");
+        _highScoreText.SetText($"High Score: {highScore}");
         _nextLevelButton.interactable = hasNextLevel;
     }
 
