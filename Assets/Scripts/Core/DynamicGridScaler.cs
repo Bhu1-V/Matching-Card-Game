@@ -6,8 +6,13 @@ using UnityEngine.UI;
 public class DynamicGridScaler : MonoBehaviour {
 
     [Header("Grid Settings")]
-    [Tooltip("The fixed pixel spacing between each cell.")]
-    [SerializeField] private float _fixedSpacing = 10f;
+    [Tooltip("The spacing between cells, as a percentage of cell size (e.g., 0.1 for 10%).")]
+    [SerializeField][Range(0f, 1f)] private float _spacingPercent = 0.1f;
+    [Tooltip("Fixed padding at the top of the grid.")]
+    [SerializeField] private float _paddingTop = 10f;
+    [Tooltip("Fixed padding at the bottom of the grid.")]
+    [SerializeField] private float _paddingBottom = 10f;
+
 
     private GridLayoutGroup _gridLayoutGroup;
     private RectTransform _rectTransform;
@@ -22,11 +27,11 @@ public class DynamicGridScaler : MonoBehaviour {
 
         _gridLayoutGroup.padding.left = 0;
         _gridLayoutGroup.padding.right = 0;
-        _gridLayoutGroup.padding.top = 0;
-        _gridLayoutGroup.padding.bottom = 0;
+        _gridLayoutGroup.padding.top = (int)_paddingTop;
+        _gridLayoutGroup.padding.bottom = (int)_paddingBottom;
     }
 
-    public void UpdateGridDimensions(int columns, int rows, float cardAspectRatio){
+    public void UpdateGridDimensions(int columns, int rows, float cardAspectRatio) {
         _columns = columns;
         _rows = rows;
         _cardAspectRatio = (cardAspectRatio <= 0) ? 1f : cardAspectRatio;
@@ -38,55 +43,65 @@ public class DynamicGridScaler : MonoBehaviour {
     }
 
     private void OnRectTransformDimensionsChange() {
-        if (_columns > 0 && _rows > 0) {
+        if(_columns > 0 && _rows > 0) {
             CalculateLayout();
         }
     }
 
     private void CalculateLayout() {
-        if (_rectTransform == null || _columns == 0 || _rows == 0) return;
+        if(_rectTransform == null || _columns == 0 || _rows == 0) return;
 
-        // --- 1. Apply Fixed Spacing ---
-        _gridLayoutGroup.spacing = new Vector2(_fixedSpacing, _fixedSpacing);
+        // --- 1. Apply Padding ---
+        _gridLayoutGroup.padding.top = (int)_paddingTop;
+        _gridLayoutGroup.padding.bottom = (int)_paddingBottom;
+        _gridLayoutGroup.padding.left = 0;
+        _gridLayoutGroup.padding.right = 0;
 
         // --- 2. Calculate Usable Area ---
-        // This is the total size of the container
         float usableWidth = _rectTransform.rect.width;
-        float usableHeight = _rectTransform.rect.height;
+        float usableHeight = _rectTransform.rect.height - _paddingTop - _paddingBottom;
 
-        // --- 3. Calculate Cell Size based on Aspect Ratio & Fixed Spacing ---
-        
+        // --- 3. Calculate Cell Size based on Percentage Spacing ---
+
         // We are solving for 'cellWidth' (w).
-        // h = cellHeight = w / aspect
-        // s = spacing = _fixedSpacing
+        // s_w = w * spacingPercent (horizontal spacing)
+        // h = w / aspect (cell height)
+        // s_h = h * spacingPercent (vertical spacing)
 
         // Equation for Width:
-        // usableWidth = (cols * w) + (cols - 1) * s
-        // (usableWidth - (cols - 1) * s) = (cols * w)
-        // w = (usableWidth - (cols - 1) * s) / cols
-        float totalSpacingWidth = (_columns - 1) * _fixedSpacing;
-        float cellWidth_fromWidth = (usableWidth - totalSpacingWidth) / _columns;
+        // usableWidth = (cols * w) + (cols - 1) * s_w
+        // usableWidth = (cols * w) + (cols - 1) * (w * spacingPercent)
+        // usableWidth = w * (cols + (cols - 1) * spacingPercent)
+        // w = usableWidth / (cols + (cols - 1) * spacingPercent)
+        float totalWidthUnits = _columns + ((_columns - 1) * _spacingPercent);
+        float cellWidth_fromWidth = (totalWidthUnits > 0) ? usableWidth / totalWidthUnits : 0;
 
         // Equation for Height:
-        // usableHeight = (rows * h) + (rows - 1) * s
-        // usableHeight = (rows * (w / aspect)) + (rows - 1) * s
-        // (usableHeight - (rows - 1) * s) = rows * w / aspect
-        // w = (usableHeight - (rows - 1) * s) * aspect / rows
-        float totalSpacingHeight = (_rows - 1) * _fixedSpacing;
-        float cellHeight_fromHeight = (usableHeight - totalSpacingHeight) / _rows;
-        
+        // usableHeight = (rows * h) + (rows - 1) * s_h
+        // usableHeight = (rows * h) + (rows - 1) * (h * spacingPercent)
+        // usableHeight = h * (rows + (rows - 1) * spacingPercent)
+        // h = usableHeight / (rows + (rows - 1) * spacingPercent)
+        float totalHeightUnits = _rows + ((_rows - 1) * _spacingPercent);
+        float cellHeight_fromHeight = (totalHeightUnits > 0) ? usableHeight / totalHeightUnits : 0;
+
         // Convert the height-constrained value back to a width to compare
+        // w = h * aspect
         float cellWidth_fromHeight = cellHeight_fromHeight * _cardAspectRatio;
 
         // Use the smaller of the two calculated widths to fit *both* constraints
         float finalCellWidth = Mathf.Floor(Mathf.Min(cellWidth_fromWidth, cellWidth_fromHeight));
 
-        // Handle cases where spacing is too large for the container
-        if (finalCellWidth <= 0) finalCellWidth = 1f;
+        // Handle cases where spacing/padding is too large for the container
+        if(finalCellWidth <= 0) finalCellWidth = 1f;
 
         float finalCellHeight = Mathf.Floor(finalCellWidth / _cardAspectRatio);
 
-        // --- 4. Apply Final Cell Size ---
+        // --- 4. Calculate Final Spacing based on final cell size ---
+        float finalSpacingX = Mathf.Floor(finalCellWidth * _spacingPercent);
+        float finalSpacingY = Mathf.Floor(finalCellHeight * _spacingPercent);
+
+        // --- 5. Apply Final Cell Size & Spacing ---
         _gridLayoutGroup.cellSize = new Vector2(finalCellWidth, finalCellHeight);
+        _gridLayoutGroup.spacing = new Vector2(finalSpacingX, finalSpacingY);
     }
 }
