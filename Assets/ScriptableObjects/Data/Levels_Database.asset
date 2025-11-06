@@ -63,3 +63,10 @@ MonoBehaviour:
     IsValid: 0
     ValidationMessage: 'INVALID: Requires 50 unique cards, but only 21 CardData assets
       exist in the project.'
+  - LevelName: Level 8
+    Columns: 7
+    Rows: 6
+    MemorizeTime: 9.36
+    TotalElements: 42
+    IsValid: 1
+    ValidationMessage: 'Valid: Requires 21 pairs. (21 unique cards available)'

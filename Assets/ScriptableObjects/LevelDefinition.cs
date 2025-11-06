@@ -23,6 +23,7 @@ public class LevelDefinition {
     public int Rows = 4;
 
     [Tooltip("Time at the start of level for player to memorize cards.")]
+    [Range(1f, 10.0f)]
     public float MemorizeTime = 2.0f;
 
     [Header("Grid Status")]
