@@ -44,12 +44,25 @@ public class DynamicGridScaler : MonoBehaviour {
 
     private void OnRectTransformDimensionsChange() {
         if(_columns > 0 && _rows > 0) {
-            CalculateLayout();
+            CalculateAndApplyLayout();
         }
     }
 
-    private void CalculateLayout() {
-        if(_rectTransform == null || _columns == 0 || _rows == 0) return;
+    public void CalculateAndApplyLayout() {
+        var (cellSize, spacing) = CalculateLayoutInternal();
+
+        _gridLayoutGroup.cellSize = cellSize;
+        _gridLayoutGroup.spacing = spacing;
+    }
+
+    public (Vector2 cellSize, Vector2 spacing) GetCalculatedLayout() {
+        return CalculateLayoutInternal();
+    }
+
+    private (Vector2 cellSize, Vector2 spacing) CalculateLayoutInternal() {
+        if(_rectTransform == null || _columns == 0 || _rows == 0) {
+            return (Vector2.zero, Vector2.zero);
+        }
 
         // --- 1. Apply Padding ---
         _gridLayoutGroup.padding.top = (int)_paddingTop;
@@ -100,8 +113,11 @@ public class DynamicGridScaler : MonoBehaviour {
         float finalSpacingX = Mathf.Floor(finalCellWidth * _spacingPercent);
         float finalSpacingY = Mathf.Floor(finalCellHeight * _spacingPercent);
 
-        // --- 5. Apply Final Cell Size & Spacing ---
-        _gridLayoutGroup.cellSize = new Vector2(finalCellWidth, finalCellHeight);
-        _gridLayoutGroup.spacing = new Vector2(finalSpacingX, finalSpacingY);
+        // --- 5. Return Final Cell Size & Spacing ---
+        return (new Vector2(finalCellWidth, finalCellHeight), new Vector2(finalSpacingX, finalSpacingY));
+    }
+
+    private void CalculateLayout() {
+        CalculateAndApplyLayout();
     }
 }

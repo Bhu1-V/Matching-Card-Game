@@ -1,5 +1,6 @@
-using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class GameManager : MonoBehaviour {
 
@@ -66,10 +67,8 @@ public class GameManager : MonoBehaviour {
                 }
 
                 CurrentLevel = _levelDatabase.Levels[_currentLevelIndex];
-                List<Card> cards = _gridManager.GenerateGrid(CurrentLevel.Columns, CurrentLevel.Rows);
-                _gameStateManager.StartGameplay(CurrentLevel.TotalElements / 2, cards);
+                StartCoroutine(StartLevelBuildSequence());
 
-                ChangeState(GameState.MEMORIZE_START);
                 break;
 
             case GameState.MEMORIZE_START:
@@ -97,6 +96,20 @@ public class GameManager : MonoBehaviour {
                 _gameOverDialog.Populate(currentScore, highScore, _currentLevelIndex, hasNextLevel);
                 break;
         }
+    }
+
+    private IEnumerator StartLevelBuildSequence() {
+        // Wait for thew end of frame to ensure UI updates.
+        yield return null;
+
+        List<Card> cards = _gridManager.GenerateGrid(CurrentLevel.Columns, CurrentLevel.Rows);
+
+        // Saftey - Wait for thew end of frame to ensure UI updates.
+        yield return null;
+
+        _gameStateManager.StartGameplay(CurrentLevel.TotalElements / 2, cards);
+
+        ChangeState(GameState.MEMORIZE_START);
     }
 
     public void StartLevel(int levelIndex) {

@@ -15,9 +15,15 @@ public class Card : MonoBehaviour {
     private bool _isFaceUp = false;
     private Coroutine _flipCoroutine;
     private RectTransform _rectTransform;
+
+    public RectTransform RectTransform { get { return _rectTransform; } }
     private const float FLIP_DURATION = 0.3f;
 
+    private Coroutine _moveCoroutine;
+    private const float MOVE_DURATION = 0.4f;
+
     public bool IsFlipping => _flipCoroutine != null;
+    public bool IsMoving => _moveCoroutine != null;
 
     private void OnEnable() {
         _rectTransform.localScale = Vector3.one;
@@ -82,6 +88,40 @@ public class Card : MonoBehaviour {
 
     public void SetInteractable(bool interactable) {
         _button.interactable = interactable;
+    }
+
+    /// <summary>
+    /// Animates the card from its current position to a target grid position.
+    /// </summary>
+    /// <param name="targetPosition">The final anchoredPosition.</param>
+    /// <param name="delay">The delay before starting the animation.</param>
+    public void AnimateMoveTo(Vector2 targetPosition, float delay) {
+        if(_moveCoroutine != null) {
+            StopCoroutine(_moveCoroutine);
+        }
+        _moveCoroutine = StartCoroutine(MoveCoroutine(targetPosition, delay));
+    }
+
+    private IEnumerator MoveCoroutine(Vector2 targetPosition, float delay) {
+        if(delay > 0) {
+            yield return new WaitForSeconds(delay);
+        }
+
+        float time = 0f;
+        Vector2 startPos = _rectTransform.anchoredPosition;
+
+        while(time < MOVE_DURATION) {
+            time += Time.deltaTime;
+            float t = time / MOVE_DURATION;
+            // Simple ease-out (t * (2 - t))
+            float easedT = t * (2 - t);
+
+            _rectTransform.anchoredPosition = Vector2.Lerp(startPos, targetPosition, easedT);
+            yield return null;
+        }
+
+        _rectTransform.anchoredPosition = targetPosition;
+        _moveCoroutine = null;
     }
 
     private void StartOrStopCoroutine(float startAngle, float endAngle) {

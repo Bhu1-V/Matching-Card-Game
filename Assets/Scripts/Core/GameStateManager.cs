@@ -47,6 +47,8 @@ public class GameStateManager : MonoBehaviour {
 
     private IEnumerator RunMemorizePhase(float duration) {
         _isGameplayActive = false;
+
+        yield return StartCoroutine(WaitForAllCardMoves());
         CircularTimer timer = _uiManager.GetMemorizeTimer();
 
         if(duration > 0) {
@@ -83,6 +85,24 @@ public class GameStateManager : MonoBehaviour {
             allDone = true;
             foreach(Card card in _activeCards) {
                 if(card.IsFlipping) {
+                    allDone = false;
+                    break;
+                }
+            }
+            if(!allDone) {
+                yield return null;
+            }
+        }
+    }
+
+    private IEnumerator WaitForAllCardMoves() {
+        bool allDone = false;
+        while(!allDone) {
+            allDone = true;
+            if(_activeCards == null) break; // Safety check
+
+            foreach(Card card in _activeCards) {
+                if(card.IsMoving) {
                     allDone = false;
                     break;
                 }
